@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: Aeternoom-PDF-Editor-source-v2.zip.base64
-      - run: base64 --decode Aeternoom-PDF-Editor-source-v2.zip.base64 > Aeternoom-PDF-Editor-source-v2.zip
+      - run: base64 -D -i Aeternoom-PDF-Editor-source-v2.zip.base64 -o Aeternoom-PDF-Editor-source-v2.zip
       - run: unzip -q Aeternoom-PDF-Editor-source-v2.zip -d source
       - run: npm ci
         working-directory: source
@@ -50,7 +50,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: Aeternoom-PDF-Editor-source-v2.zip.base64
-      - run: base64 --decode Aeternoom-PDF-Editor-source-v2.zip.base64 > Aeternoom-PDF-Editor-source-v2.zip
+      - run: base64 -D -i Aeternoom-PDF-Editor-source-v2.zip.base64 -o Aeternoom-PDF-Editor-source-v2.zip
       - run: unzip -q Aeternoom-PDF-Editor-source-v2.zip -d source
       - run: node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('source/package.json')); p.build.mac.target=['dmg']; fs.writeFileSync('source/package.json',JSON.stringify(p,null,2)+'\n')"
       - run: npm ci
@@ -101,7 +101,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: Aeternoom-PDF-Editor-source-v2.zip.base64
-      - run: base64 --decode Aeternoom-PDF-Editor-source-v2.zip.base64 > Aeternoom-PDF-Editor-source-v2.zip
+      - run: base64 -D -i Aeternoom-PDF-Editor-source-v2.zip.base64 -o Aeternoom-PDF-Editor-source-v2.zip
       - run: unzip -q Aeternoom-PDF-Editor-source-v2.zip -d source
       - run: node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('source/package.json')); p.build.mac.target=['dmg']; fs.writeFileSync('source/package.json',JSON.stringify(p,null,2)+'\n')"
       - run: npm ci
