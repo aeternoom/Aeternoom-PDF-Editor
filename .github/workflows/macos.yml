@@ -1,0 +1,93 @@
+name: macOS build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Aeternoom-PDF-Editor-source.zip
+      - run: unzip -q Aeternoom-PDF-Editor-source.zip -d source
+      - run: npm ci
+        working-directory: source
+      - run: npm test
+        working-directory: source
+      - run: npm run build
+        working-directory: source
+      - run: npm run smoke
+        working-directory: source
+
+  package:
+    needs: test
+    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Aeternoom-PDF-Editor-source.zip
+      - run: unzip -q Aeternoom-PDF-Editor-source.zip -d source
+      - run: npm ci
+        working-directory: source
+      - run: npm run build
+        working-directory: source
+      - run: npx electron-builder --mac --${{ matrix.arch }}
+        working-directory: source
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aeternoom-PDF-Editor-macOS-${{ matrix.arch }}
+          path: source/release/*.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'release'
+    needs: package
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Aeternoom-PDF-Editor-source.zip
+      - run: unzip -q Aeternoom-PDF-Editor-source.zip -d source
+      - run: npm ci
+        working-directory: source
+      - run: npm run build
+        working-directory: source
+      - run: npx electron-builder --mac --x64 --arm64
+        working-directory: source
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - run: gh release upload "$GITHUB_REF_NAME" source/release/*.dmg source/release/*.blockmap --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
