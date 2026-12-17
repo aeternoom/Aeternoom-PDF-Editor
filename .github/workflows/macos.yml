@@ -1,6 +1,5 @@
 name: macOS build and test
 
-
 on:
   push:
     branches: [main]
@@ -9,10 +8,8 @@ on:
   release:
     types: [published]
 
-
 permissions:
   contents: write
-
 
 jobs:
   test:
@@ -34,45 +31,9 @@ jobs:
       - run: npm run smoke
         working-directory: source
 
-
   package:
     needs: test
-    runs-on: macos-15-intelname: macOS build and test
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-  release:
-    types: [published]
-
-permissions:
-  contents: write
-
-jobs:
-  test:
-    runs-on: macos-14
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: Aeternoom-PDF-Editor-source.zip
-      - run: unzip -q Aeternoom-PDF-Editor-source.zip -d source
-      - run: npm ci
-        working-directory: source
-      - run: npm test
-        working-directory: source
-      - run: npm run build
-        working-directory: source
-      - run: npm run smoke
-        working-directory: source
-
-  package:
-    needs: test
-    runs-on: macos-14
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
@@ -106,7 +67,7 @@ jobs:
   release:
     if: github.event_name == 'release'
     needs: package
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
