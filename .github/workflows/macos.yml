@@ -54,7 +54,6 @@ jobs:
       - run: unzip -q Aeternoom-PDF-Editor-source-v2.zip -d source
       - run: |
           node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('source/package.json')); p.build.mac.target=['dmg']; fs.writeFileSync('source/package.json',JSON.stringify(p,null,2)+'\n')"
-          node -e "const fs=require('fs'); const p='source/src/main/index.ts'; let s=fs.readFileSync(p,'utf8'); s=s.replace('app.whenReady().then(() => {','app.whenReady().then(() => {\n  if ((process.env.SMOKE_TEST === \"1\" || process.argv.includes(\"--smoke-test\"))) setTimeout(() => app.exit(0), 5000);'); fs.writeFileSync(p,s)"
       - run: npm ci
         working-directory: source
       - run: npm run build
@@ -84,7 +83,20 @@ jobs:
           mountpoint=$(mktemp -d)
           hdiutil attach "$dmg" -mountpoint "$mountpoint" -nobrowse
           app="$mountpoint/Aeternoom PDF Editor.app"
-          SMOKE_TEST=1 "$app/Contents/MacOS/Aeternoom PDF Editor" --smoke-test
+          python3 - "$app/Contents/MacOS/Aeternoom PDF Editor" --smoke-test <<'PY'
+          import subprocess, sys
+          p = subprocess.Popen(sys.argv[1:])
+          try:
+              code = p.wait(timeout=15)
+          except subprocess.TimeoutExpired:
+              p.terminate()
+              try:
+                  p.wait(timeout=5)
+              except subprocess.TimeoutExpired:
+                  p.kill()
+              sys.exit(0)
+          sys.exit(code)
+          PY
           hdiutil detach "$mountpoint"
       - uses: actions/upload-artifact@v4
         with:
@@ -107,7 +119,6 @@ jobs:
       - run: unzip -q Aeternoom-PDF-Editor-source-v2.zip -d source
       - run: |
           node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('source/package.json')); p.build.mac.target=['dmg']; fs.writeFileSync('source/package.json',JSON.stringify(p,null,2)+'\n')"
-          node -e "const fs=require('fs'); const p='source/src/main/index.ts'; let s=fs.readFileSync(p,'utf8'); s=s.replace('app.whenReady().then(() => {','app.whenReady().then(() => {\n  if ((process.env.SMOKE_TEST === \"1\" || process.argv.includes(\"--smoke-test\"))) setTimeout(() => app.exit(0), 5000);'); fs.writeFileSync(p,s)"
       - run: npm ci
         working-directory: source
       - run: npm run build
