@@ -50,7 +50,13 @@ jobs:
         working-directory: source
       - run: npm run build
         working-directory: source
-      - run: npx electron-builder --mac --${{ matrix.arch }}
+      - run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK; fi
+          if [ -z "$CSC_KEY_PASSWORD" ]; then unset CSC_KEY_PASSWORD; fi
+          if [ -z "$APPLE_ID" ]; then unset APPLE_ID; fi
+          if [ -z "$APPLE_APP_SPECIFIC_PASSWORD" ]; then unset APPLE_APP_SPECIFIC_PASSWORD; fi
+          if [ -z "$APPLE_TEAM_ID" ]; then unset APPLE_TEAM_ID; fi
+          npx electron-builder --mac --${{ matrix.arch }}
         working-directory: source
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -80,7 +86,13 @@ jobs:
         working-directory: source
       - run: npm run build
         working-directory: source
-      - run: npx electron-builder --mac --x64 --arm64
+      - run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK; fi
+          if [ -z "$CSC_KEY_PASSWORD" ]; then unset CSC_KEY_PASSWORD; fi
+          if [ -z "$APPLE_ID" ]; then unset APPLE_ID; fi
+          if [ -z "$APPLE_APP_SPECIFIC_PASSWORD" ]; then unset APPLE_APP_SPECIFIC_PASSWORD; fi
+          if [ -z "$APPLE_TEAM_ID" ]; then unset APPLE_TEAM_ID; fi
+          npx electron-builder --mac --x64 --arm64
         working-directory: source
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
